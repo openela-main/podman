@@ -5,7 +5,7 @@ GO111MODULE=off go build -buildmode pie -compiler gc -tags="rpm_crashtraceback $
 
 %global import_path github.com/containers/podman
 %global branch v5.8-rhel
-%global commit0 829bce126004e2201f4cfce238aa8ec096c4fee7
+%global commit0 585c90491e527b095e6a0df470c77e75fa0eeac6
 %global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
 %global cataver 0.1.7
 %global commit_dnsname bdc4ab85266ade865a7c398336e98721e62ef6b2
@@ -14,7 +14,7 @@ GO111MODULE=off go build -buildmode pie -compiler gc -tags="rpm_crashtraceback $
 Epoch: 6
 Name: podman
 Version: 5.8.5
-Release: 5%{?dist}
+Release: 6%{?dist}
 Summary: Manage Pods, Containers and Container Images
 License: Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0
 URL: https://%{name}.io/
@@ -377,6 +377,11 @@ fi
 %{_datadir}/%{name}/test
 
 %changelog
+* Wed Dec 09 2026 Jindrich Novy <jnovy@redhat.com> - 6:5.8.5-6
+- update to the latest upstream commit 585c9049
+- fixes CVE-2026-116591
+- Resolves: RHEL-298408
+
 * Fri Nov 20 2026 Jindrich Novy <jnovy@redhat.com> - 6:5.8.5-5
 - update to the latest content of https://gitlab.cee.redhat.com/containers/podman-staging/tree/v5.8-rhel
   (https://gitlab.cee.redhat.com/containers/podman-staging/-/commit/829bce12)
