@@ -11,8 +11,8 @@
 %global sequoia 1
 
 %global import_path github.com/containers/podman
-#%%global branch v6.0-rhel
-%global commit0 464c15fec06f0074c916f9eff87c4806869c2833
+#%%global branch v6.1-rhel
+%global commit0 55879002744fdac72aa89b2b08917cdae45e828c
 %global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
 
 %global gomodulesmode GO111MODULE=on
@@ -58,7 +58,7 @@ Epoch: 7
 Version: 6.1.4
 # The `AND` needs to be uppercase in the License for SPDX compatibility
 License: Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0
-Release: 1%{?dist}
+Release: 4%{?dist}
 %if %{defined golang_arches_future}
 ExclusiveArch: %{golang_arches_future}
 %else
@@ -67,7 +67,11 @@ ExclusiveArch: aarch64 ppc64le s390x x86_64 riscv64
 Summary: Manage Pods, Containers and Container Images
 URL: https://%{name}.io/
 # All SourceN files fetched from upstream
-Source0: https://%{import_path}/archive/v%{version}/%{name}-%{version}.tar.gz
+%if 0%{?branch:1}
+Source0: https://%{import_path}/tarball/%{commit0}/%{branch}-%{shortcommit0}.tar.gz
+%else
+Source0: https://gitlab.cee.redhat.com/sustaining-engineering/container-tools/src-git/%{name}/-/archive/%{commit0}/%{name}-%{commit0}.tar.gz
+%endif
 
 Provides: %{name}-manpages = %{epoch}:%{version}-%{release}
 BuildRequires: %{_bindir}/envsubst
@@ -209,7 +213,11 @@ https://docs.podman.io/en/latest/markdown/podman-machine.1.html
 %endif
 
 %prep
-%autosetup -Sgit -n %{name}-%{version}
+%if 0%{?branch:1}
+%autosetup -Sgit -n containers-%{name}-%{shortcommit0}
+%else
+%autosetup -Sgit -n %{name}-%{commit0}
+%endif
 sed -i 's;@@PODMAN@@\;$(BINDIR);@@PODMAN@@\;%{_bindir};' Makefile
 
 # cgroups-v1 is supported on rhel9
@@ -364,6 +372,19 @@ ln -s ../qemu-kvm %{buildroot}%{_libexecdir}/%{name}/qemu-system-%{arch}
 %endif
 
 %changelog
+* Fri Dec 04 2026 Jindrich Novy <jnovy@redhat.com> - 7:6.1.4-4
+- update to the latest content of the v6.1-rhel sustaining branch (commit 55879002)
+- fixes CVE-2026-116591 (klauspost/compress zstd DoS, bump to v1.20.2)
+- Resolves: RHEL-298671
+
+* Thu Dec 03 2026 Jindrich Novy <jnovy@redhat.com> - 7:6.1.4-3
+- Move the stale /etc/containers/storage.conf cleanup to containers-common
+- Related: RHEL-303824
+
+* Wed Dec 02 2026 Jindrich Novy <jnovy@redhat.com> - 7:6.1.4-2
+- Remove a stale /etc/containers/storage.conf in %post
+- Resolves: RHEL-303824
+
 * Thu Nov 12 2026 Jindrich Novy <jnovy@redhat.com> - 7:6.1.4-1
 - Rebase to v6.1.4
 - Resolves: RHEL-160859
